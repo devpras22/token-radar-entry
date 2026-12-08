@@ -9,7 +9,14 @@
    The model in one breath: implied value = value if launched x launch odds. The value is a least-squares
    fit of log market cap on log TVL and category over the snapshot's tokens; the odds are a proportional-
    hazards fit over every dated protocol by TVL, a week's growth and the days run with no token, read for
-   the next 365 days. main.ts computes every number; this file only draws them. */
+   the next 365 days. main.ts computes every number; this file only draws them.
+
+   How main.ts fits them (lib/model.ts and lib/stats.ts, the Node standard library alone): the value by
+   ordinary least squares through the normal equations (Gauss-Jordan with pivoting, standard errors from
+   the inverse); the odds by iteratively reweighted least squares on the complementary log-log link, each
+   protocol's days tracked as its offset, the log-logistic baseline's scale and shape picked from a grid by
+   the likelihood. No protocol is named in the code and no coefficient is typed by hand: model.js carries
+   the numbers of this build. */
 (function () {
   'use strict';
 
