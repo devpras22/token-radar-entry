@@ -158,7 +158,7 @@
     var t = [['board', 'Board', c.launch], ['watchlist', 'Watchlist', c.watchlist], ['early', 'Early', c.early], ['trades', 'Token trades', c.trades], ['offlist', 'Exchanges & products', c.offlist]];
     return '<nav class="tabs">' + t.map(function (x) {
       return '<a class="tab' + (x[0] === lane ? ' on' : '') + '" href="' + url(boardParams(x[0])) + '">' + x[1] + '<span class="c">' + group(x[2]) + '</span></a>';
-    }).join('') + '<span class="right"><a href="?view=method">How the model works</a></span></nav>';
+    }).join('') + '<span class="right">Click a column to sort · click a row for its terms and plan · <a href="?view=method">How the model works</a></span></nav>';
   }
   function select(name, label, values, current) {
     return '<label class="fl" for="f-' + name + '">' + label + '</label><span class="sel"><select id="f-' + name + '" data-f="' + name + '"><option value="">Any ' + label.toLowerCase() + '</option>' +
@@ -261,7 +261,7 @@
 
   /** Token value against TVL: every token with a market cap (hollow), the pre-token peers of its category (filled), the fit's line, this one ringed. */
   function scatter(r, own) {
-    var W = 600, Hh = 300, left = 46, right = 18, top = 22, bottom = 34;
+    var W = 600, Hh = 286, left = 46, right = 18, top = 22, bottom = 34;
     var x0 = Math.log(3e6), x1 = Math.log(3e11), y0 = Math.log(1e5), y1 = Math.log(1e12);
     var X = function (v) { return (left + (Math.log(v) - x0) / (x1 - x0) * (W - left - right)).toFixed(1); };
     var Y = function (v) { return (top + (y1 - Math.log(v)) / (y1 - y0) * (Hh - top - bottom)).toFixed(1); };
@@ -274,6 +274,9 @@
     [1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12].forEach(function (t) { s.push('<line class="grid" x1="' + left + '" y1="' + Y(t) + '" x2="' + (W - right) + '" y2="' + Y(t) + '"/><text x="' + (left - 7) + '" y="' + (+Y(t) + 3.5).toFixed(1) + '" text-anchor="end">' + tick(t) + '</text>'); });
     WITH_CAP.forEach(function (o) { s.push('<circle class="dot" cx="' + X(o.tvl_usd) + '" cy="' + Y(o.mcap_usd) + '" r="3.2"/>'); });
     peers.forEach(function (o) { s.push('<circle class="peer" cx="' + X(o.tvl_usd) + '" cy="' + Y(o.value) + '" r="2.7"/>'); });
+    var band = 0.67 * V.sigma;
+    var xs = [3e6, 1e7, 3e7, 1e8, 3e8, 1e9, 3e10, 3e11];
+    s.push('<path class="band" d="M' + xs.map(function (x) { return X(x) + ' ' + Y(fit(x) * Math.exp(band)); }).join('L') + 'L' + xs.slice().reverse().map(function (x) { return X(x) + ' ' + Y(fit(x) * Math.exp(-band)); }).join('L') + 'Z"/>');
     s.push('<path class="line" d="M' + X(3e6) + ' ' + Y(fit(3e6)) + 'L' + X(3e11) + ' ' + Y(fit(3e11)) + '"/>');
     s.push('<circle class="ring" cx="' + X(r.tvl_usd) + '" cy="' + Y(own) + '" r="6.5"/>');
     var lx = +X(r.tvl_usd) + 12;
@@ -359,7 +362,7 @@
       '<div class="panel"><h2>' + (trades ? 'The market\'s figure against the fit' : 'Implied value, split into its terms') + '</h2>' + valuePanel + neighbours(r) + '</div>' +
       '<div class="panel"><h2>' + (trades ? 'Launch odds · what the fit would have said' : 'Launch odds · the next ' + O.horizon_days + ' days') + '</h2>' + oddsPanel + '</div>' +
       '<div class="panel"><h2>' + (trades ? 'Market cap against TVL' : 'Value if launched against TVL') + '</h2>' + scatter(r, trades && market !== null ? market : r.value) +
-      '<p class="note">Hollow: the ' + WITH_CAP.length + ' tokens that record a market cap. Filled: the pre-token protocols of ' + (peersOf(r) >= 4 ? esc(r.category) : 'every category') + ' at the value the fit gives them. Line: the fit for ' + esc(r.category || 'the shared effect') + '. Ringed: ' + esc(r.name) + '.</p></div>' +
+      '<p class="note">Hollow: the ' + WITH_CAP.length + ' tokens with a market cap. Filled: the pre-token protocols of ' + (peersOf(r) >= 4 ? esc(r.category) : 'every category') + ' at the value the fit gives them. Line and band: the fit for ' + esc(r.category || 'the shared effect') + ', and where half the tokens land. Ringed: ' + esc(r.name) + '.</p></div>' +
       '</section>' + planHtml(r) +
       '<div class="dfoot"><b>Method.</b> Value if launched: least squares of log market cap on log TVL and category over ' + V.n + ' tokens (R² ' + V.r2 + '). Launch odds: a proportional-hazards fit over ' + O.n + ' dated protocols (concordance ' + O.concordance + '), read for the next ' + O.horizon_days + ' days. Implied value is their product: this entry\'s own claim, not a prediction that a token is issued. <b>Provenance.</b> Snapshot ' + D.as_of + ', ' + esc(D.source) + '; every figure is computed by main.ts at build time. <a href="?view=method">The model in full</a></div>';
     app.setAttribute('aria-busy', 'false');

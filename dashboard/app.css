@@ -150,6 +150,7 @@ table.terms {width:100%; border-collapse:collapse; font-size:12.5px;}
 .chart .lab {fill:var(--ink); font-weight:600; font-size:11px;}
 .chart .dot {fill:var(--panel); stroke:var(--rule-2); stroke-width:1.2;}
 .chart .peer {fill:var(--radar); opacity:.8;}
+.chart .band {fill:var(--ink); fill-opacity:.055;}
 .chart .line {fill:none; stroke:var(--ink); stroke-width:1.25;}
 .chart .axis {stroke:var(--rule-2);}
 .chart .grid {stroke:var(--rule);}
