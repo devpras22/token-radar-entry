@@ -175,15 +175,18 @@ function dataScript(snapshot: Snapshot, scored: Scored[], value: ValueModel, odd
     horizon_days: HORIZON_DAYS,
     counts: { all: scored.length, launch: lanes.watchlist + lanes.early, ...lanes },
     totals: { watchlist_implied_usd: sum('watchlist'), early_implied_usd: sum('early') },
-    rows: rows.map(dataRow),
   };
-  return [
+  const header = [
     '// Token Radar data, written by main.ts from the sealed snapshot: one object per protocol, every protocol of the snapshot.',
     '// Lane: watchlist (at or above the floor, no token recorded, on the house list), early (below the floor), offlist (no token recorded,',
     '// at or above the floor, left off the list: reason says why), trades (a token trades: mcap_usd is the market\'s own figure).',
     '// value = value if launched in dollars, odds = chance of a launch within the horizon, implied = value x odds; rank covers watchlist and early.',
     '// farm = what the plan costs: fee_usd in fees, capital_usd committed (still the farmer\'s own), minutes of work, days of calendar.',
-    '// steps: [action, fee_usd, capital_usd, minutes, days]. The rows follow the same order as board.json (watchlist and early by rank).',
-    `window.RADAR=${JSON.stringify(data)};\n`,
+    '// steps: [action, fee_usd, capital_usd, minutes, days]. One protocol a line, in board.json\'s order: watchlist and early by rank.',
   ].join('\n');
+  return [
+    `${header}\nwindow.RADAR=${JSON.stringify(data).slice(0, -1)},\n"rows":[\n`,
+    ...rows.map((r, i) => `${JSON.stringify(dataRow(r))}${i < rows.length - 1 ? ',' : ''}\n`),
+    ']};\n',
+  ].join('');
 }

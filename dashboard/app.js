@@ -110,14 +110,14 @@
     proto: { l: 'Protocol', cls: 'proto', d: 'asc', sv: function (r) { return r.name.toLowerCase(); }, c: function (r, i, lane) {
       return '<span class="name">' + esc(r.name) + '</span>' + (r.symbol ? '<span class="sym">' + esc(r.symbol) + '</span>' : '') + '<span class="sub">' + (lane === 'board' ? tag(r.lane) : '') + esc(chains(r, 3)) + '</span>';
     } },
-    cat: { l: 'Category', w: 188, d: 'asc', sv: function (r) { return (r.category || '~').toLowerCase(); }, c: function (r) { return r.reason ? '<span class="why">' + esc(r.reason) + '</span>' : esc(r.category || 'No category'); } },
+    cat: { l: 'Category', w: 180, d: 'asc', sv: function (r) { return (r.category || '~').toLowerCase(); }, c: function (r) { return r.reason ? '<span class="why">' + esc(r.reason) + '</span>' : esc(r.category || 'No category'); } },
     tvl: { l: 'TVL', n: 1, w: 80, d: 'desc', sv: function (r) { return r.tvl_usd; }, c: function (r) { return money(r.tvl_usd); } },
     chg: { l: '7d', n: 1, w: 68, d: 'desc', sv: function (r) { return r.change_7d === null ? -1e9 : r.change_7d; }, c: function (r) { return chg(r.change_7d); } },
     age: { l: 'No token for', n: 1, w: 106, d: 'desc', sv: function (r) { return r.age_days === null ? -1 : r.age_days; }, c: function (r) { return age(r.age_days); } },
-    value: { l: 'Value if launched', n: 1, w: 140, d: 'desc', sv: function (r) { return r.value; }, c: function (r) { return money(r.value); } },
+    value: { l: 'Value if launched', n: 1, w: 150, d: 'desc', sv: function (r) { return r.value; }, c: function (r) { return money(r.value); } },
     odds: { l: 'Launch odds', n: 1, w: 120, d: 'desc', sv: function (r) { return r.odds; }, c: function (r) { return pct(r.odds, 1) + '<span class="track radar"><i style="width:' + Math.round(r.odds * 100) + '%"></i></span>'; } },
-    implied: { l: 'Implied value', n: 1, w: 128, cls: 'imp', d: 'desc', sv: function (r) { return r.implied; }, c: function (r) { return money(r.implied) + '<span class="track radar"><i style="width:' + Math.max(2, Math.round(r.implied / MAX_IMPLIED * 100)) + '%"></i></span>'; } },
-    farm: { l: 'Farm', n: 1, w: 126, d: 'asc', sv: function (r) { return r.farm ? r.farm.fee_usd : 1e9; }, c: function (r) {
+    implied: { l: 'Implied value', n: 1, w: 142, cls: 'imp', d: 'desc', sv: function (r) { return r.implied; }, c: function (r) { return money(r.implied) + '<span class="track radar"><i style="width:' + Math.max(2, Math.round(r.implied / MAX_IMPLIED * 100)) + '%"></i></span>'; } },
+    farm: { l: 'Farm cost', n: 1, w: 126, d: 'asc', sv: function (r) { return r.farm ? r.farm.fee_usd : 1e9; }, c: function (r) {
       return r.farm ? '<span class="l1">' + cash(r.farm.fee_usd) + ' fees</span><span class="l2">' + cash(r.farm.capital_usd) + ' on ' + esc(r.farm.chain) + '</span>' : '<span class="muted">token trades</span>';
     } },
     time: { l: 'Time', n: 1, w: 98, d: 'asc', sv: function (r) { return r.farm ? r.farm.minutes : 1e9; }, c: function (r) { return r.farm ? '<span class="l1">' + dur(r.farm.minutes) + '</span><span class="l2">over ' + r.farm.days + ' days</span>' : '<span class="muted">' + DASH + '</span>'; } },
@@ -142,9 +142,9 @@
     var model = '<b>Implied value = value if launched × launch odds</b>: a fit of token market cap on TVL and category over the ' + V.n + ' tokens the snapshot knows, times a ' + O.horizon_days + '-day launch odds from a hazard fit on ' + O.n + ' dated protocols.';
     var T = {
       board: [c.launch + ' protocols record no token and may still launch one, ranked by what each launch is worth.', model + ' Every figure is computed from the snapshot; none is typed by hand.'],
-      watchlist: ['The ' + c.watchlist + ' protocols on the snapshot\x27s watchlist, ranked by implied value.', 'At or above the ' + money(D.floor_usd) + ' floor, no token on record, not a wrapped, staked or bridged product: the house\x27s list, re-ranked by the model instead of by TVL. ' + model],
-      early: [c.early + ' early protocols below the ' + money(D.floor_usd) + ' floor, ranked by implied value.', 'The radar\x27s own finds: the watchlist rule applied below the floor, where a position is cheaper to open. ' + model],
-      trades: [c.trades + ' protocols whose token already trades, shown at the market\x27s own figures.', 'Not ranked as launches. Market cap is the snapshot\x27s figure; "The fit says" is what the value model would have guessed from TVL and category alone, which is how the fit is checked against ' + WITH_CAP.length + ' real tokens.'],
+      watchlist: ['The ' + c.watchlist + ' protocols on the snapshot\'s watchlist, ranked by implied value.', 'At or above the ' + money(D.floor_usd) + ' floor, no token on record, not a wrapped, staked or bridged product: the house\'s list, re-ranked by the model instead of by TVL. ' + model],
+      early: [c.early + ' early protocols below the ' + money(D.floor_usd) + ' floor, ranked by implied value.', 'The radar\'s own finds: the watchlist rule applied below the floor, where a position is cheaper to open. ' + model],
+      trades: [c.trades + ' protocols whose token already trades, shown at the market\'s own figures.', 'Not ranked as launches. Market cap is the snapshot\'s figure; "The fit says" is what the value model would have guessed from TVL and category alone, which is how the fit is checked against ' + WITH_CAP.length + ' real tokens.'],
       offlist: [c.offlist + ' exchanges, bridges, staked products and versions: no token on record, no launch of their own to rank.', 'The watchlist rule leaves these out at any size. They are listed with the value and odds the model gives them and the reason each is off the list.'],
     };
     return '<section class="head"><h1>' + T[lane][0] + '</h1><div class="headrow"><p class="lede">' + T[lane][1] + '</p><div class="kpis">' +
@@ -283,6 +283,16 @@
     return '<svg class="chart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Token value against TVL: tokens with a market cap, the pre-token peers of ' + esc(r.name) + ' and the fit">' + s.join('') + '</svg>';
   }
 
+  /** The rows around one on the board: its neighbours, as links. */
+  function neighbours(r) {
+    var at = ranked.indexOf(r);
+    if (at < 0) return '';
+    var link = function (o) { return '<a class="nb" href="' + url({ view: 'detail', slug: o.slug }) + '">#' + o.rank + ' ' + esc(o.name) + ' ' + money(o.implied) + '</a>'; };
+    var prev = at > 0 ? ranked[at - 1] : null;
+    var next = ranked.slice(at + 1, at + 3);
+    return '<p class="nbrow"><span>On the board</span>' + (prev ? link(prev) : '') + '<b>' + esc(r.name) + '</b>' + next.map(link).join('') + '</p>';
+  }
+
   function planHtml(r) {
     if (!r.farm) return '<section class="plan"><h2>Farm plan</h2><p class="lead">The token already trades' + (r.symbol ? ' as ' + esc(r.symbol) : '') + ', so there is no launch to farm and no plan to cost. A holder stakes or locks it where the protocol pays incentives and votes with it where it governs.</p></section>';
     var fee = 0;
@@ -320,7 +330,7 @@
     var dH = H(r.age_used + O.horizon_days) - H(r.age_used);
     var valuePanel =
       '<div class="eq">' + (trades
-        ? '<span class="t"><span class="v">' + money(market === null ? 0 : market) + '</span><span class="l">market cap</span></span><span class="op">against the fit\x27s</span><span class="t"><span class="v res">' + money(r.value) + '</span><span class="l">value if launched</span></span>'
+        ? '<span class="t"><span class="v">' + money(market === null ? 0 : market) + '</span><span class="l">market cap</span></span><span class="op">against the fit\'s</span><span class="t"><span class="v res">' + money(r.value) + '</span><span class="l">value if launched</span></span>'
         : '<span class="t"><span class="v">' + money(r.value) + '</span><span class="l">value if launched</span></span><span class="op">×</span><span class="t"><span class="v">' + pct(r.odds, 1) + '</span><span class="l">launch odds</span></span><span class="op">=</span><span class="t"><span class="v res">' + money(r.implied) + '</span><span class="l">implied value</span></span>') + '</div>' +
       '<table class="terms">' + TERMS_HEAD +
       term('Intercept', 'a ' + V.intercept, V.intercept, times(Math.exp(V.intercept), 0)) +
@@ -328,7 +338,7 @@
       term('7-day growth', gPts + ' × c ' + V.growth + (V.growth_binds ? ' (held)' : ''), V.growth * g, times(Math.exp(V.growth * g), 2)) +
       term('Category: ' + esc(r.category || 'none'), catNote(r.category), vE, times(Math.exp(vE), 2)) +
       '<tr class="sum"><td>log(mcap) ' + signed(V.intercept + vT + V.growth * g + vE, 2) + '</td><td></td><td class="n">' + money(r.value) + '</td></tr></table>' +
-      '<p class="note">R² ' + V.r2 + ', residual σ ' + V.sigma + ': half the tokens land within about ×' + Math.exp(-0.67 * V.sigma).toFixed(2) + ' to ×' + Math.exp(0.67 * V.sigma).toFixed(1) + ' of the fit.' + (trades ? (market === null ? ' No market cap is on record, so there is nothing to check it against.' : ' The market pays ' + times(market / r.value, 2) + ' the fit (' + signed(Math.log(market) - Math.log(r.value), 2) + ' log points).') : ' Growth\x27s fitted sign is negative on this one falling week, so c is held at 0 and growth is left to the odds.') + '</p>';
+      '<p class="note">R² ' + V.r2 + ', residual σ ' + V.sigma + ': half the tokens land within about ×' + Math.exp(-0.67 * V.sigma).toFixed(2) + ' to ×' + Math.exp(0.67 * V.sigma).toFixed(1) + ' of the fit.' + (trades ? (market === null ? ' No market cap is on record, so there is nothing to check it against.' : ' The market pays ' + times(market / r.value, 2) + ' the fit (' + signed(Math.log(market) - Math.log(r.value), 2) + ' log points).') : ' Growth\'s fitted sign is negative on this one falling week, so c is held at 0 and growth is left to the odds.') + '</p>';
     var oddsPanel =
       '<table class="terms">' + TERMS_HEAD +
       term('Intercept', 'a ' + O.intercept, O.intercept, '') +
@@ -344,14 +354,14 @@
     app.innerHTML =
       '<section class="dhead"><div><a class="back" href="' + url(boardParams()) + '">← Board</a><h1>' + esc(r.name) + '</h1><div class="sub">' + tag(r.lane) + esc(r.category || 'No category') + ' · ' + esc(chains(r, 4)) + ' · ' + (trades ? 'token trades' + (r.symbol ? ' as ' + esc(r.symbol) : '') : 'records no token') + (r.lane === 'offlist' ? ' · ' + esc(r.reason) : '') + '</div></div><div class="dstats">' +
       (trades ? dstat('Market cap', money(market === null ? 0 : market), true) + dstat('Cap ÷ TVL', market === null ? DASH : (market / r.tvl_usd).toFixed(2) + '×') + dstat('The fit says', money(r.value)) : dstat('Rank', r.rank === null ? 'not ranked' : '#' + r.rank + ' of ' + ranked.length) + dstat('Implied value', money(r.implied), true) + dstat('Value if launched', money(r.value))) +
-      dstat('TVL', money(r.tvl_usd)) + dstat('7 days', chg(r.change_7d)) + dstat('No token for', age(r.age_days)) + '</div></section>' +
+      dstat('TVL', money(r.tvl_usd)) + dstat('7 days', chg(r.change_7d)) + dstat(trades ? 'Tracked for' : 'No token for', age(r.age_days)) + '</div></section>' +
       '<section class="dgrid">' +
-      '<div class="panel"><h2>' + (trades ? 'The market\x27s figure against the fit' : 'Implied value, split into its terms') + '</h2>' + valuePanel + '</div>' +
+      '<div class="panel"><h2>' + (trades ? 'The market\'s figure against the fit' : 'Implied value, split into its terms') + '</h2>' + valuePanel + neighbours(r) + '</div>' +
       '<div class="panel"><h2>' + (trades ? 'Launch odds · what the fit would have said' : 'Launch odds · the next ' + O.horizon_days + ' days') + '</h2>' + oddsPanel + '</div>' +
       '<div class="panel"><h2>' + (trades ? 'Market cap against TVL' : 'Value if launched against TVL') + '</h2>' + scatter(r, trades && market !== null ? market : r.value) +
       '<p class="note">Hollow: the ' + WITH_CAP.length + ' tokens that record a market cap. Filled: the pre-token protocols of ' + (peersOf(r) >= 4 ? esc(r.category) : 'every category') + ' at the value the fit gives them. Line: the fit for ' + esc(r.category || 'the shared effect') + '. Ringed: ' + esc(r.name) + '.</p></div>' +
       '</section>' + planHtml(r) +
-      '<div class="dfoot"><b>Method.</b> Value if launched: least squares of log market cap on log TVL and category over ' + V.n + ' tokens (R² ' + V.r2 + '). Launch odds: a proportional-hazards fit over ' + O.n + ' dated protocols (concordance ' + O.concordance + '), read for the next ' + O.horizon_days + ' days. Implied value is their product: this entry\x27s own claim, not a prediction that a token is issued. <b>Provenance.</b> Snapshot ' + D.as_of + ', ' + esc(D.source) + '; every figure is computed by main.ts at build time. <a href="?view=method">The model in full</a></div>';
+      '<div class="dfoot"><b>Method.</b> Value if launched: least squares of log market cap on log TVL and category over ' + V.n + ' tokens (R² ' + V.r2 + '). Launch odds: a proportional-hazards fit over ' + O.n + ' dated protocols (concordance ' + O.concordance + '), read for the next ' + O.horizon_days + ' days. Implied value is their product: this entry\'s own claim, not a prediction that a token is issued. <b>Provenance.</b> Snapshot ' + D.as_of + ', ' + esc(D.source) + '; every figure is computed by main.ts at build time. <a href="?view=method">The model in full</a></div>';
     app.setAttribute('aria-busy', 'false');
   }
 
