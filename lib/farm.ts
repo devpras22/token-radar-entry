@@ -41,10 +41,10 @@ export interface FarmPlan {
   days: number;
 }
 
-/** Whole dollars with thin group separators, written by hand: no locale is needed to print them. */
+/** Whole dollars with group separators, written by hand: no locale is needed to print them. */
 function group(n: number): string {
   const d = String(n);
-  return d.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+  return d.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** A dollar figure as a farmer reads it: cents under a dollar, whole dollars above, no decimals. */

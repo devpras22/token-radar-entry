@@ -230,7 +230,7 @@ export function fitOdds(protocols: Protocol[], asOf: string): OddsModel {
   if (best === null) throw new Error('odds fit: no baseline converged');
   const { fit, scale, shape } = best;
   const nullFit = cloglog(sample.map(() => [1]), y, ages.map((a) => cumulativeHazard(a, scale, shape)));
-  const free = cloglog(sample.map((p) => [1, Math.log(Math.max(p.tvl_usd, 1)), growth(p), ...categoryColumns(p, g)]), y, ages.map((a) => cumulativeHazard(a, scale, shape)), [0, 0, ...new Array<number>(categoryColumns(sample[0]!, g).length).fill(ODDS_RIDGE)]);
+  const free = cloglog(sample.map((p) => [1, Math.log(Math.max(p.tvl_usd, 1)), growth(p), ...categoryColumns(p, g)]), y, ages.map((a) => cumulativeHazard(a, scale, shape)), [0, ODDS_RIDGE, 0, ...new Array<number>(categoryColumns(sample[0]!, g).length).fill(ODDS_RIDGE)]);
   const { effects, shared } = effectsOf(g, sample, fit.beta, fit.se, false);
   const noTokenAges = protocols.filter((p) => recordsNoToken(p) && dated(p) !== null).map((p) => dated(p)!).sort((a, b) => a - b);
   return {

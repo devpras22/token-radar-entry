@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: protocols that record no token, ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><i class="ping" aria-hidden="true"></i>Token Radar</a>
+  <span class="bar-note">Protocols that record no token, ranked by what their launch would be worth</span>
+  <nav class="bar-nav">
+    <a href="index.html" data-nav="board">Board</a>
+    <a href="?view=method" data-nav="method">Method</a>
+  </nav>
+  <span class="bar-meta" id="bar-meta">Snapshot loading</span>
+</header>
+<main id="app" aria-busy="true"></main>
+<noscript><p class="noscript">Token Radar draws its board with JavaScript from data the build writes beside this page; no network is used.</p></noscript>
+<script src="model.js"></script>
+<script src="zz-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
