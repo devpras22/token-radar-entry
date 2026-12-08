@@ -1,0 +1,5 @@
+# Build output and scratch files never enter the repository: main.ts writes them at run time.
+out/
+work/
+*.log
+.DS_Store
