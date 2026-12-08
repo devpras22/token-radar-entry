@@ -64,7 +64,17 @@
   /** Seven-day growth as both fits read it: unreported is 0, clipped to a band. */
   function growth(r) { return Math.min(100, Math.max(-50, r.change_7d === null ? 0 : r.change_7d)); }
   function tag(lane) { return '<i class="tag ' + TAG[lane][0] + '">' + TAG[lane][1] + '</i>'; }
-  function chains(r, n) { n = n || 2; return r.chains.length > n + 1 ? r.chains.slice(0, n).join(', ') + ' +' + (r.chains.length - n) : r.chains.join(', '); }
+  /** The chains a protocol lists, the longest prefix that fits `max` characters, then how many more there are. */
+  function chains(r, max) {
+    max = max || 28;
+    var out = '';
+    for (var i = 0; i < r.chains.length; i++) {
+      var next = out ? out + ', ' + r.chains[i] : r.chains[i];
+      if (next.length > max && out) return out + ' +' + (r.chains.length - i);
+      out = next;
+    }
+    return out;
+  }
   /** The category effect a protocol carries in a fit: 0 for the reference, its own, or the shared one. */
   function effect(model, category) {
     if (category === model.reference) return 0;
@@ -108,7 +118,7 @@
   var COL = {
     rank: { l: 'Rank', n: 1, w: 60, d: 'asc', sv: function (r) { return r.rank === null ? 1e9 : r.rank; }, c: function (r, i) { return r.rank === null ? '<span class="muted">' + i + '</span>' : r.rank; } },
     proto: { l: 'Protocol', cls: 'proto', d: 'asc', sv: function (r) { return r.name.toLowerCase(); }, c: function (r, i, lane) {
-      return '<span class="name">' + esc(r.name) + '</span>' + (r.symbol ? '<span class="sym">' + esc(r.symbol) + '</span>' : '') + '<span class="sub">' + (lane === 'board' ? tag(r.lane) : '') + esc(chains(r, 3)) + '</span>';
+      return '<span class="name">' + esc(r.name) + '</span>' + (r.symbol ? '<span class="sym">' + esc(r.symbol) + '</span>' : '') + '<span class="sub">' + (lane === 'board' ? tag(r.lane) : '') + esc(chains(r)) + '</span>';
     } },
     cat: { l: 'Category', w: 180, d: 'asc', sv: function (r) { return (r.category || '~').toLowerCase(); }, c: function (r) { return r.reason ? '<span class="why">' + esc(r.reason) + '</span>' : esc(r.category || 'No category'); } },
     tvl: { l: 'TVL', n: 1, w: 80, d: 'desc', sv: function (r) { return r.tvl_usd; }, c: function (r) { return money(r.tvl_usd); } },
@@ -355,14 +365,14 @@
       (r.age_days === null ? ' Its tracking day is not on record: the median, ' + r.age_used + ' days, is used.' : '') +
       (trades ? ' The token already trades, so this is the fit checked against a known outcome, not a forecast.' : '') + '</p>';
     app.innerHTML =
-      '<section class="dhead"><div><a class="back" href="' + url(boardParams()) + '">← Board</a><h1>' + esc(r.name) + '</h1><div class="sub">' + tag(r.lane) + esc(r.category || 'No category') + ' · ' + esc(chains(r, 4)) + ' · ' + (trades ? 'token trades' + (r.symbol ? ' as ' + esc(r.symbol) : '') : 'records no token') + (r.lane === 'offlist' ? ' · ' + esc(r.reason) : '') + '</div></div><div class="dstats">' +
+      '<section class="dhead"><div><a class="back" href="' + url(boardParams()) + '">← Board</a><h1>' + esc(r.name) + '</h1><div class="sub">' + tag(r.lane) + esc(r.category || 'No category') + ' · ' + esc(chains(r, 52)) + ' · ' + (trades ? 'token trades' + (r.symbol ? ' as ' + esc(r.symbol) : '') : 'records no token') + (r.lane === 'offlist' ? ' · ' + esc(r.reason) : '') + '</div></div><div class="dstats">' +
       (trades ? dstat('Market cap', money(market === null ? 0 : market), true) + dstat('Cap ÷ TVL', market === null ? DASH : (market / r.tvl_usd).toFixed(2) + '×') + dstat('The fit says', money(r.value)) : dstat('Rank', r.rank === null ? 'not ranked' : '#' + r.rank + ' of ' + ranked.length) + dstat('Implied value', money(r.implied), true) + dstat('Value if launched', money(r.value))) +
       dstat('TVL', money(r.tvl_usd)) + dstat('7 days', chg(r.change_7d)) + dstat(trades ? 'Tracked for' : 'No token for', age(r.age_days)) + '</div></section>' +
       '<section class="dgrid">' +
       '<div class="panel"><h2>' + (trades ? 'The market\'s figure against the fit' : 'Implied value, split into its terms') + '</h2>' + valuePanel + neighbours(r) + '</div>' +
       '<div class="panel"><h2>' + (trades ? 'Launch odds · what the fit would have said' : 'Launch odds · the next ' + O.horizon_days + ' days') + '</h2>' + oddsPanel + '</div>' +
       '<div class="panel"><h2>' + (trades ? 'Market cap against TVL' : 'Value if launched against TVL') + '</h2>' + scatter(r, trades && market !== null ? market : r.value) +
-      '<p class="note">Hollow: the ' + WITH_CAP.length + ' tokens with a market cap. Filled: the pre-token protocols of ' + (peersOf(r) >= 4 ? esc(r.category) : 'every category') + ' at the value the fit gives them. Line and band: the fit for ' + esc(r.category || 'the shared effect') + ', and where half the tokens land. Ringed: ' + esc(r.name) + '.</p></div>' +
+      '<p class="note">Hollow: the ' + WITH_CAP.length + ' tokens with a market cap. Filled: the pre-token protocols of ' + (peersOf(r) >= 4 ? esc(r.category) : 'every category') + ' at the value the fit gives them. Line and band: the fit, and where half the tokens land. Ringed: ' + esc(r.name) + '.</p></div>' +
       '</section>' + planHtml(r) +
       '<div class="dfoot"><b>Method.</b> Value if launched: least squares of log market cap on log TVL and category over ' + V.n + ' tokens (R² ' + V.r2 + '). Launch odds: a proportional-hazards fit over ' + O.n + ' dated protocols (concordance ' + O.concordance + '), read for the next ' + O.horizon_days + ' days. Implied value is their product: this entry\'s own claim, not a prediction that a token is issued. <b>Provenance.</b> Snapshot ' + D.as_of + ', ' + esc(D.source) + '; every figure is computed by main.ts at build time. <a href="?view=method">The model in full</a></div>';
     app.setAttribute('aria-busy', 'false');
